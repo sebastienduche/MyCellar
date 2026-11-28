@@ -12,6 +12,7 @@ import java.util.List;
 
 import static java.util.List.of;
 import static mycellar.MyCellarUtils.isNullOrEmpty;
+import static mycellar.Program.isEmptyPlace;
 import static mycellar.core.text.MyCellarLabelManagement.getError;
 import static mycellar.general.ResourceErrorKey.ERROR_EMPTYPATH;
 import static mycellar.general.ResourceErrorKey.ERROR_ENTERCOLUMNNUMBER;
@@ -33,8 +34,8 @@ import static mycellar.general.ResourceErrorKey.ERROR_STORAGENAMEALREADYUSED;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 3.5
- * @since 25/03/25
+ * @version 3.6
+ * @since 28/11/26
  */
 
 public final class MyCellarControl {
@@ -62,7 +63,7 @@ public final class MyCellarControl {
   }
 
   public static boolean hasInvalidPlace(PlacePosition place, Component component) {
-    if (Program.EMPTY_PLACE.equals(place.getAbstractPlace())) {
+    if (isEmptyPlace(place.getAbstractPlace())) {
       Debug("ERROR: Wrong PlacePosition");
       Erreur.showSimpleErreur(component, getError(ERROR_SELECTSTORAGE));
       return true;

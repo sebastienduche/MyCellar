@@ -1,6 +1,6 @@
 package mycellar.placesmanagement.places;
 
-import mycellar.Program;
+import static mycellar.Program.isEmptyPlace;
 
 /**
  * Titre : Cave &agrave; vin
@@ -9,8 +9,8 @@ import mycellar.Program;
  * Societe : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 1.5
- * @since 11/09/24
+ * @version 1.6
+ * @since 28/11/26
  */
 
 public class PlacePosition {
@@ -81,7 +81,7 @@ public class PlacePosition {
   }
 
   public boolean hasPlace() {
-    return !Program.EMPTY_PLACE.equals(abstractPlace);
+    return !isEmptyPlace(abstractPlace);
   }
 
   @Override

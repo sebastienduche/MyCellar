@@ -65,6 +65,8 @@ import static java.util.stream.Collectors.toList;
 import static mycellar.MyCellarUtils.convertStringFromHTMLString;
 import static mycellar.MyCellarUtils.parseIntOrError;
 import static mycellar.MyCellarUtils.safeStringToBigDecimal;
+import static mycellar.Program.getEmptyPlace;
+import static mycellar.Program.isEmptyPlace;
 import static mycellar.ProgramConstants.COLUMNS_SEPARATOR;
 import static mycellar.core.common.MyCellarFields.AOC;
 import static mycellar.core.common.MyCellarFields.COLOR;
@@ -124,8 +126,8 @@ import static mycellar.general.ResourceKey.SHOWFILE_VALID;
  * Societe : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 1.4
- * @since 27/06/26
+ * @version 1.5
+ * @since 28/11/26
  */
 
 public abstract class AbstractShowFilePanel extends JPanel implements ITabListener, IMyCellar, IUpdatable {
@@ -205,7 +207,7 @@ public abstract class AbstractShowFilePanel extends JPanel implements ITabListen
 
       @Override
       void setValue(Bouteille b, AbstractPlace value) {
-        if (Program.EMPTY_PLACE.equals(value)) {
+        if (isEmptyPlace(value)) {
           Erreur.showSimpleErreur(getError(ERROR_SELECTSTORAGE));
           return;
         }
@@ -614,7 +616,7 @@ public abstract class AbstractShowFilePanel extends JPanel implements ITabListen
     if (b.getEmplacement().compareTo(empl) != 0 || b.getNumLieu() != num_empl || b.getLigne() != line || b.getColonne() != column) {
       // Controle de l'emplacement de la bouteille
       if (place == null) {
-        place = new PlacePosition.PlacePositionBuilder(abstractPlace != null ? abstractPlace : Program.EMPTY_PLACE).withNumPlace(num_empl).withLine(line).withColumn(column).build();
+        place = new PlacePosition.PlacePositionBuilder(abstractPlace != null ? abstractPlace : getEmptyPlace()).withNumPlace(num_empl).withLine(line).withColumn(column).build();
       }
       if (abstractPlace != null && (place != null && abstractPlace.canAddObjectAt(place))) {
         boolean hasObject = false;
@@ -689,7 +691,7 @@ public abstract class AbstractShowFilePanel extends JPanel implements ITabListen
 
   private void initPlacesCombo() {
     placeCbx.removeAllItems();
-    placeCbx.addItem(Program.EMPTY_PLACE);
+    placeCbx.addItem(getEmptyPlace());
     Program.getAbstractPlaces().forEach(placeCbx::addItem);
   }
 

@@ -73,6 +73,7 @@ import static mycellar.MyCellarImage.EXPORT;
 import static mycellar.MyCellarImage.SEARCH;
 import static mycellar.MyCellarImage.WINE;
 import static mycellar.MyCellarImage.WORK;
+import static mycellar.Program.getClipboard;
 import static mycellar.ProgramConstants.DASH;
 import static mycellar.ProgramConstants.FONT_DIALOG_BOLD;
 import static mycellar.ProgramConstants.FONT_PANEL;
@@ -124,8 +125,8 @@ import static mycellar.general.ResourceKey.SUPPR;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 25.7
- * @since 14/11/26
+ * @version 25.8
+ * @since 28/11/26
  */
 public final class Search extends JPanel implements Runnable, ITabListener, ICutCopyPastable, IMyCellar, IUpdatable {
 
@@ -750,7 +751,7 @@ public final class Search extends JPanel implements Runnable, ITabListener, ICut
       if (text != null) {
         String fullText = searchByName.getText();
         searchByName.setText(fullText.substring(0, searchByName.getSelectionStart()) + fullText.substring(searchByName.getSelectionEnd()));
-        Program.CLIPBOARD.copy(text);
+        getClipboard().copy(text);
       }
     }
   }
@@ -758,7 +759,7 @@ public final class Search extends JPanel implements Runnable, ITabListener, ICut
   @Override
   public void copy() {
     if (tabbedPane.getSelectedIndex() == 0) {
-      Program.CLIPBOARD.copy(searchByName.getSelectedText());
+      getClipboard().copy(searchByName.getSelectedText());
     }
   }
 
@@ -766,7 +767,7 @@ public final class Search extends JPanel implements Runnable, ITabListener, ICut
   public void paste() {
     if (tabbedPane.getSelectedIndex() == 0) {
       String fullText = searchByName.getText();
-      searchByName.setText(fullText.substring(0, searchByName.getSelectionStart()) + Program.CLIPBOARD.paste() + fullText.substring(searchByName.getSelectionEnd()));
+      searchByName.setText(fullText.substring(0, searchByName.getSelectionStart()) + getClipboard().paste() + fullText.substring(searchByName.getSelectionEnd()));
     }
   }
 

@@ -111,20 +111,23 @@ import static mycellar.general.ResourceKey.MAIN_ASKCONFIRMATION;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 30.3
- * @since 21/07/26
+ * @version 30.4
+ * @since 28/11/26
  */
 
 public final class Program {
 
-  public static final SimplePlace DEFAULT_PLACE = new SimplePlaceBuilder("").setDefaultPlace(true).build();
-  public static final SimplePlace EMPTY_PLACE = new SimplePlaceBuilder("").build();
+  private static Program instance;
 
-  public static final CountryJaxb NO_COUNTRY = new CountryJaxb("no_country", "", UUID.fromString("d356ec3c-7059-4855-8efb-be92ce189042"));
-  public static final CountryVignobleJaxb NO_VIGNOBLE = new CountryVignobleJaxb();
-  public static final AppelationJaxb NO_APPELLATION = new AppelationJaxb();
-  public static final MyClipBoard CLIPBOARD = new MyClipBoard();
-  public static final CountryListJaxb COUNTRY_LIST = loadResourceFile();
+  private final SimplePlace DEFAULT_PLACE;
+  private final SimplePlace EMPTY_PLACE;
+  private final UUID NO_COUNTRY_UUID;
+
+  private final CountryJaxb NO_COUNTRY;
+  private final CountryVignobleJaxb NO_VIGNOBLE;
+  private final AppelationJaxb NO_APPELLATION;
+  private final MyClipBoard CLIPBOARD;
+  private final CountryListJaxb COUNTRY_LIST;
 
   // Manage global config
   private static final MyLinkedHashMap CONFIG_GLOBAL = new MyLinkedHashMap();
@@ -143,9 +146,21 @@ public final class Program {
   private static boolean listCaveModified = false;
   private static int nextID = -1;
 
-  public static void start() throws UnableToOpenFileException {
-    Debug("===================================================");
-    Debug("Starting MyCellar version: " + VERSION + " Internal: " + INTERNAL_VERSION + " " + System.getProperty("java.version"));
+  private Program() {
+    NO_COUNTRY_UUID = UUID.fromString("d356ec3c-7059-4855-8efb-be92ce189042");
+    DEFAULT_PLACE = new SimplePlaceBuilder("").setDefaultPlace(true).build();
+    EMPTY_PLACE = new SimplePlaceBuilder("").build();
+    NO_COUNTRY = new CountryJaxb("no_country", "", NO_COUNTRY_UUID);
+    NO_VIGNOBLE = new CountryVignobleJaxb();
+    NO_APPELLATION = new AppelationJaxb();
+    CLIPBOARD = new MyClipBoard();
+    COUNTRY_LIST = loadResourceFile();
+  }
+
+  public static void startUp() throws UnableToOpenFileException {
+    String startupText = "Starting MyCellar version: %s Internal: %s Java version: %s".formatted(VERSION, INTERNAL_VERSION, System.getProperty("java.version"));
+    Debug("=".repeat(startupText.length()));
+    Debug(startupText);
     // Initialisation du repertoire de travail
     getWorkDir(false);
     loadGlobalProperties();
@@ -375,7 +390,7 @@ public final class Program {
     boolean load = XmlUtils.readMyCellarXml("", PLACES);
     if (!load || PLACES.isEmpty()) {
       PLACES.clear();
-      PLACES.add(DEFAULT_PLACE);
+      PLACES.add(getDefaultPlace());
     }
     getStorage().loadHistory();
     getStorage().loadWorksheet();
@@ -736,8 +751,8 @@ public final class Program {
     modified = false;
     listCaveModified = false;
     PLACES.clear();
-    DEFAULT_PLACE.resetStockage();
-    EMPTY_PLACE.resetStockage();
+    getDefaultPlace().resetStockage();
+    getInstance().EMPTY_PLACE.resetStockage();
     MainFrame.updateManagePlaceButton();
     openedFile = null;
     Debug("Program: closeFile: Closing file Ended");
@@ -885,11 +900,11 @@ public final class Program {
   }
 
   public static String getGlobalConfigString(String key) {
-    return CONFIG_GLOBAL.getString(key, "");
+    return CONFIG_GLOBAL.getStringOrDefault(key, "");
   }
 
   public static String getGlobalConfigString(String key, String defaultValue) {
-    return CONFIG_GLOBAL.getString(key, defaultValue);
+    return CONFIG_GLOBAL.getStringOrDefault(key, defaultValue);
   }
 
   public static String getCaveConfigString(String key) {
@@ -898,19 +913,19 @@ public final class Program {
 
   public static String getCaveConfigString(String key, String defaultValue) {
     if (null != openedFile) {
-      return openedFile.getCaveConfig().getString(key, defaultValue);
+      return openedFile.getCaveConfig().getStringOrDefault(key, defaultValue);
     }
     Debug("Program: ERROR: Calling null configCave for key '" + key + "' and default value '" + defaultValue + "'");
     return defaultValue;
   }
 
   public static boolean getGlobalConfigBool(String key, boolean defaultValue) {
-    return 1 == CONFIG_GLOBAL.getInt(key, defaultValue ? 1 : 0);
+    return 1 == CONFIG_GLOBAL.getIntOrDefault(key, defaultValue ? 1 : 0);
   }
 
   public static boolean getCaveConfigBool(String key, boolean defaultValue) {
     if (null != openedFile) {
-      final String value = openedFile.getCaveConfig().getString(key, defaultValue ? ONE : ZERO);
+      final String value = openedFile.getCaveConfig().getStringOrDefault(key, defaultValue ? ONE : ZERO);
       return (ONE.equals(value) || ON.equalsIgnoreCase(value));
     }
     Debug("Program: ERROR: Calling null configCave for key '" + key + "' and default value '" + defaultValue + "'");
@@ -919,7 +934,7 @@ public final class Program {
 
   public static int getCaveConfigInt(String key, int defaultValue) {
     if (null != openedFile) {
-      return openedFile.getCaveConfig().getInt(key, defaultValue);
+      return openedFile.getCaveConfig().getIntOrDefault(key, defaultValue);
     }
     Debug("Program: ERROR: Calling null configCave for key '" + key + "' and default value '" + defaultValue + "'");
     return defaultValue;
@@ -1253,8 +1268,50 @@ public final class Program {
 
   public static void addDefaultPlaceIfNeeded() {
     if (getPlaceLength() == 0) {
-      addPlace(DEFAULT_PLACE);
+      addPlace(getDefaultPlace());
     }
   }
 
+  public static Program getInstance() {
+    if (instance == null) {
+      instance = new Program();
+    }
+    return instance;
+  }
+
+  public static SimplePlace getDefaultPlace() {
+    return getInstance().DEFAULT_PLACE;
+  }
+
+  public static SimplePlace getEmptyPlace() {
+    return getInstance().EMPTY_PLACE;
+  }
+
+  public static boolean isEmptyPlace(AbstractPlace place) {
+    return getInstance().EMPTY_PLACE.equals(place);
+  }
+
+  public static CountryJaxb getNoCountry() {
+    return getInstance().NO_COUNTRY;
+  }
+
+  public static UUID getNoCountryId() {
+    return getInstance().NO_COUNTRY_UUID;
+  }
+
+  public static CountryVignobleJaxb getNoVignoble() {
+    return getInstance().NO_VIGNOBLE;
+  }
+
+  public static AppelationJaxb getNoAppelation() {
+    return getInstance().NO_APPELLATION;
+  }
+
+  public static MyClipBoard getClipboard() {
+    return getInstance().CLIPBOARD;
+  }
+
+  public static CountryListJaxb getCountryList() {
+    return getInstance().COUNTRY_LIST;
+  }
 }

@@ -33,8 +33,8 @@ public final class Start {
 
   public static void main(String[] args) {
     try {
-      final SplashScreen splashscreen = new SplashScreen();
-      Program.start();
+      var splashscreen = new SplashScreen();
+      Program.startUp();
       checkProgramParameters(args);
 
       Thread.setDefaultUncaughtExceptionHandler((t, e) -> Program.showException(e, true));

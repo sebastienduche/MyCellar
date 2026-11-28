@@ -12,8 +12,8 @@ import static mycellar.MyCellarUtils.isDefined;
  * <p>Soci&eacute;t&eacute; : Seb Informatique</p>
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 0.9
- * @since 14/10/21
+ * @version 1.0
+ * @since 28/11/26
  */
 
 public class MyLinkedHashMap extends LinkedHashMap<String, Object> {
@@ -24,30 +24,30 @@ public class MyLinkedHashMap extends LinkedHashMap<String, Object> {
   public MyLinkedHashMap() {
   }
 
-  public String getString(String cle, String defaut) {
-    if (super.containsKey(cle)) {
-      return get(cle).toString();
+  public String getStringOrDefault(String key, String _default) {
+    if (super.containsKey(key)) {
+      return get(key).toString();
     } else {
-      if (isDefined(defaut)) {
-        put(cle, defaut);
+      if (isDefined(_default)) {
+        put(key, _default);
       }
     }
-    return defaut;
+    return _default;
   }
 
-  public int getInt(String cle, int defaut) {
-    if (containsKey(cle)) {
+  public int getIntOrDefault(String key, int _default) {
+    if (containsKey(key)) {
       try {
-        return Integer.parseInt(get(cle).toString());
+        return Integer.parseInt(get(key).toString());
       } catch (NumberFormatException nfe) {
-        put(cle, Integer.toString(defaut));
-        return defaut;
+        put(key, Integer.toString(_default));
+        return _default;
       }
     } else {
-      if (defaut != -1) {
-        put(cle, Integer.toString(defaut));
+      if (_default != -1) {
+        put(key, Integer.toString(_default));
       }
     }
-    return defaut;
+    return _default;
   }
 }

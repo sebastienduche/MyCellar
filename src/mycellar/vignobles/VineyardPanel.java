@@ -40,7 +40,7 @@ import java.util.List;
 import java.util.Objects;
 
 import static mycellar.MyCellarUtils.isDefined;
-import static mycellar.Program.NO_COUNTRY;
+import static mycellar.Program.getNoCountryId;
 import static mycellar.core.datas.jaxb.VignobleListJaxb.findCountryVignobleByName;
 import static mycellar.core.text.MyCellarLabelManagement.getError;
 import static mycellar.core.text.MyCellarLabelManagement.getLabel;
@@ -70,8 +70,8 @@ import static mycellar.general.ResourceKey.VINEYARDPANEL_UNABLEDELETEVIGNOBLE;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 4.5
- * @since 21/07/26
+ * @version 4.6
+ * @since 28/11/26
  */
 
 public final class VineyardPanel extends JPanel implements ITabListener, IMyCellar, IUpdatable {
@@ -88,7 +88,7 @@ public final class VineyardPanel extends JPanel implements ITabListener, IMyCell
 
   public VineyardPanel() {
     MyCellarLabel labelCountries = new MyCellarLabel(ResourceKey.VINEYARDPANEL_SELECTCOUNTRY);
-    if (Program.getCountries().stream().map(CountryJaxb::getUuid).noneMatch(NO_COUNTRY.getUuid()::equals)) {
+    if (Program.getCountries().stream().map(CountryJaxb::getUuid).noneMatch(getNoCountryId()::equals)) {
       comboCountry.addItem(emptyCountryJaxb);
     }
     Program.getCountries().sort(Comparator.comparing(CountryJaxb::getName));
@@ -327,7 +327,7 @@ public final class VineyardPanel extends JPanel implements ITabListener, IMyCell
       if (countryJaxb == null) {
         return;
       }
-      if (NO_COUNTRY.getUuid().equals(countryJaxb.getUuid())) {
+      if (getNoCountryId().equals(countryJaxb.getUuid())) {
         JOptionPane.showMessageDialog(MainFrame.getInstance(), getLabel(VINEYARDPANEL_UNABLEDELETECOUNTRY), getError(ERROR_ERROR), JOptionPane.ERROR_MESSAGE);
         return;
       }

@@ -45,6 +45,7 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
 import static mycellar.MyCellarImage.OPEN;
 import static mycellar.MyCellarUtils.toCleanString;
+import static mycellar.Program.getClipboard;
 import static mycellar.ProgramConstants.FONT_DIALOG_BOLD;
 import static mycellar.core.MyCellarSettings.CREATE_TAB_DEFAULT;
 import static mycellar.core.text.MyCellarLabelManagement.getError;
@@ -82,8 +83,8 @@ import static mycellar.general.ResourceKey.OUVRIR;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 10.2
- * @since 25/03/25
+ * @version 10.3
+ * @since 28/11/26
  */
 public final class CreateTablePanel extends JPanel implements ITabListener, ICutCopyPastable, IMyCellar, IUpdatable {
   private final JTextField name = new JTextField();
@@ -359,19 +360,19 @@ public final class CreateTablePanel extends JPanel implements ITabListener, ICut
     String fullText = name.getText();
     if (text != null) {
       name.setText(fullText.substring(0, name.getSelectionStart()) + fullText.substring(name.getSelectionEnd()));
-      Program.CLIPBOARD.copy(text);
+      getClipboard().copy(text);
     }
   }
 
   @Override
   public void copy() {
-    Program.CLIPBOARD.copy(name.getSelectedText());
+    getClipboard().copy(name.getSelectedText());
   }
 
   @Override
   public void paste() {
     String fullText = name.getText();
-    name.setText(fullText.substring(0, name.getSelectionStart()) + Program.CLIPBOARD.paste() + fullText.substring(name.getSelectionEnd()));
+    name.setText(fullText.substring(0, name.getSelectionStart()) + getClipboard().paste() + fullText.substring(name.getSelectionEnd()));
   }
 
   @Override

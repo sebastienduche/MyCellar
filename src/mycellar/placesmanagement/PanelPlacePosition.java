@@ -53,8 +53,8 @@ import static mycellar.general.ResourceKey.STORAGE_PREVIEW;
  * Societe : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 4.5
- * @since 21/03/25
+ * @version 4.6
+ * @since 28/11/26
  */
 public class PanelPlacePosition extends JPanel implements IPlacePosition {
   @Serial
@@ -183,7 +183,7 @@ public class PanelPlacePosition extends JPanel implements IPlacePosition {
 
   private void initPlaceCombo() {
     place.removeAllItems();
-    place.addItem(Program.EMPTY_PLACE);
+    place.addItem(Program.getEmptyPlace());
     if (onlyComplexPlaces) {
       Program.getAbstractPlaces().stream()
           .filter(Predicate.not(AbstractPlace::isSimplePlace))

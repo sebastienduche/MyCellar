@@ -9,8 +9,9 @@ import java.awt.Graphics;
 import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.Serial;
 import java.net.URL;
-
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * <p>Titre : Cave à vin</p>
@@ -19,21 +20,18 @@ import java.net.URL;
  * <p>Société : Seb Informatique</p>
  *
  * @author Sébastien Duché
- * @version 0.8
- * @since 22/08/18
+ * @version 0.9
+ * @since 12/12/26
  */
 
 class SplashScreen extends JPanel {
+  @Serial
   private static final long serialVersionUID = -5527379907989703970L;
-  private int resul = 0;
   private BufferedImage image = null;
   private int w, h;
   private Frame f;
   private Timer timer;
 
-  /**
-   * SplashScreen: Contructeur par défaut pour l'écran SplashScreen
-   */
   public SplashScreen() {
     URL stream = getClass().getClassLoader().getResource("resources/SebInformatique.jpg");
 
@@ -56,11 +54,12 @@ class SplashScreen extends JPanel {
         f.setLocation((screenSize.width - getLargeur()) / 2, (screenSize.height - getHauteur()) / 2);
         f.setVisible(true);
 
+        AtomicInteger resul = new AtomicInteger(0);
         timer = new Timer(1000, (e) -> {
-          resul++;
-          if (resul == 2) {
+          resul.getAndIncrement();
+          if (resul.get() == 2) {
             timer.stop();
-            quitter();
+            disposeFrame();
           }
         });
         timer.start();
@@ -70,43 +69,25 @@ class SplashScreen extends JPanel {
     }
   }
 
-  /**
-   * paintComponent: Fonction d'affichage de l'image.
-   *
-   * @param g Graphics
-   */
   @Override
   public void paintComponent(Graphics g) {
     super.paintComponent(g);
     g.drawImage(image, 0, 0, w, h, null);
   }
 
-  /**
-   * getHauteur: Hauteur de l'image.
-   *
-   * @return int
-   */
   private int getHauteur() {
     return h;
   }
 
-  /**
-   * getLargeur: Largeur de l'image.
-   *
-   * @return int
-   */
   private int getLargeur() {
     return w;
   }
 
-  /**
-   * quitter: Fonction pour fermer l'écran.
-   */
-  private void quitter() {
+  private void disposeFrame() {
     f.dispose();
   }
 
-  boolean isRunning() {
+  public boolean isRunning() {
     return timer.isRunning();
   }
 }

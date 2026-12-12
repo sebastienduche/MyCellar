@@ -14,10 +14,10 @@ import java.net.URL;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * <p>Titre : Cave à vin</p>
- * <p>Description : Votre description</p>
- * <p>Copyright : Copyright (c) 2005</p>
- * <p>Société : Seb Informatique</p>
+ * Titre : Cave à vin
+ * Description : Votre description
+ * Copyright : Copyright (c) 2005
+ * Société : Seb Informatique
  *
  * @author Sébastien Duché
  * @version 0.9

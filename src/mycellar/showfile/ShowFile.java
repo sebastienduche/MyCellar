@@ -38,8 +38,8 @@ import static mycellar.general.ResourceKey.MAIN_DELETE;
  * Societe : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 13.0
- * @since 27/06/26
+ * @version 13.1
+ * @since 19/12/26
  */
 
 public class ShowFile extends AbstractShowFilePanel implements ITabListener, IMyCellar, IUpdatable {
@@ -62,17 +62,19 @@ public class ShowFile extends AbstractShowFilePanel implements ITabListener, IMy
     deleteButton.addActionListener(e -> delete());
     add(deleteButton, "align right, wrap");
 
-    model = new ShowFileModel();
+    SwingUtilities.invokeLater(() -> {
+      model = new ShowFileModel();
 
-    List<ShowFileColumn<?>> showFileColumns = filterColumns(false);
-    ((ShowFileModel) model).setColumns(showFileColumns);
-    table = new JTable(model);
+      List<ShowFileColumn<?>> showFileColumns = filterColumns(false);
+      ((ShowFileModel) model).setColumns(showFileColumns);
+      table = new JTable(model);
 
-    postInit();
+      postInit();
 
-    refresh();
-    addTableSorter();
-    updateModel(true, false);
+      refresh();
+      addTableSorter();
+      updateModel(true, false);
+    });
   }
 
 

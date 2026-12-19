@@ -47,8 +47,8 @@ import static mycellar.general.ResourceKey.MYCELLARFIELDS_NUMPLACE;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 6.9
- * @since 03/10/25
+ * @version 7.0
+ * @since 19/12/26
  */
 
 class TableShowValues extends AbstractTableModel {
@@ -95,6 +95,9 @@ class TableShowValues extends AbstractTableModel {
 
   @Override
   public Object getValueAt(int row, int column) {
+    if (bottles == null || row < 0 || row >= bottles.size()) {
+      return null;
+    }
     Bouteille b = bottles.get(row);
     return switch (column) {
       case ETAT -> values[row];

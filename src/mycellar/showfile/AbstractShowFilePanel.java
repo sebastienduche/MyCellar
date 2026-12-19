@@ -45,6 +45,7 @@ import javax.swing.JTable;
 import javax.swing.RowSorter;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SortOrder;
+import javax.swing.SwingUtilities;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableColumnModel;
 import javax.swing.table.TableModel;
@@ -54,7 +55,6 @@ import java.awt.event.ActionEvent;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
@@ -126,8 +126,8 @@ import static mycellar.general.ResourceKey.SHOWFILE_VALID;
  * Societe : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 1.5
- * @since 28/11/26
+ * @version 1.6
+ * @since 19/12/26
  */
 
 public abstract class AbstractShowFilePanel extends JPanel implements ITabListener, IMyCellar, IUpdatable {
@@ -424,13 +424,15 @@ public abstract class AbstractShowFilePanel extends JPanel implements ITabListen
     if (table == null) {
       throw new NullPointerException("table must be initialized first");
     }
-    table.setAutoCreateRowSorter(true);
-    TableRowSorter<TableModel> sorter = buildTableModelTableRowSorter();
-    table.setRowSorter(sorter);
-    List<RowSorter.SortKey> sortKeys = new ArrayList<>();
-    sortKeys.add(new RowSorter.SortKey(1, SortOrder.ASCENDING));
-    sorter.setSortKeys(sortKeys);
-    sorter.sort();
+    SwingUtilities.invokeLater(() -> {
+      table.setAutoCreateRowSorter(true);
+      TableRowSorter<TableModel> sorter = buildTableModelTableRowSorter();
+      table.setRowSorter(sorter);
+      List<RowSorter.SortKey> sortKeys = new ArrayList<>();
+      sortKeys.add(new RowSorter.SortKey(1, SortOrder.ASCENDING));
+      sorter.setSortKeys(sortKeys);
+      sorter.sort();
+    });
   }
 
   private TableRowSorter<TableModel> buildTableModelTableRowSorter() {
@@ -482,26 +484,17 @@ public abstract class AbstractShowFilePanel extends JPanel implements ITabListen
   }
 
   List<Bouteille> getSelectedBottles() {
-    int rowCount = model.getRowCount();
-    if (rowCount == 0) {
-      return Collections.emptyList();
-    }
     final LinkedList<Bouteille> list = new LinkedList<>();
-    int row = 0;
-    if (model instanceof ShowFileModel showFileModel) {
-      do {
+    for (int row = 0; row < model.getRowCount(); row++) {
+      if (model instanceof ShowFileModel showFileModel) {
         if (showFileModel.getValueAt(row, TableShowValues.ETAT).equals(Boolean.TRUE)) {
           list.add(showFileModel.getBottle(row));
         }
-        row++;
-      } while (row < rowCount);
-    } else {
-      do {
+      } else {
         if (model.getValueAt(row, TableShowValues.ETAT).equals(Boolean.TRUE)) {
           list.add(model.getBottle(row));
         }
-        row++;
-      } while (row < rowCount);
+      }
     }
 
     return list;
@@ -699,72 +692,75 @@ public abstract class AbstractShowFilePanel extends JPanel implements ITabListen
     if (table == null) {
       throw new NullPointerException("table must be initialized first");
     }
-    TableColumnModel tcm = table.getColumnModel();
-    TableColumn[] tc1 = new TableColumn[5];
-    for (int w = 0; w < 5; w++) {
-      tc1[w] = tcm.getColumn(w);
-      tc1[w].setCellRenderer(new ToolTipRenderer());
-      switch (w) {
-        case 1:
-          tc1[w].setMinWidth(150);
-          break;
-        case 2:
-          tc1[w].setMinWidth(50);
-          break;
-        case 4:
-          tc1[w].setMinWidth(100);
-          break;
-        default:
-          tc1[w].setMinWidth(30);
-          break;
+    SwingUtilities.invokeLater(() -> {
+
+      TableColumnModel tcm = table.getColumnModel();
+      TableColumn[] tc1 = new TableColumn[5];
+      for (int w = 0; w < 5; w++) {
+        tc1[w] = tcm.getColumn(w);
+        tc1[w].setCellRenderer(new ToolTipRenderer());
+        switch (w) {
+          case 1:
+            tc1[w].setMinWidth(150);
+            break;
+          case 2:
+            tc1[w].setMinWidth(50);
+            break;
+          case 4:
+            tc1[w].setMinWidth(100);
+            break;
+          default:
+            tc1[w].setMinWidth(30);
+            break;
+        }
       }
-    }
-    TableColumn tc = tcm.getColumn(TableShowValues.ETAT);
-    tc.setCellRenderer(new CheckboxCellRenderer());
-    tc.setCellEditor(new CheckboxCellEditor());
-    tc.setMinWidth(25);
-    tc.setMaxWidth(25);
+      TableColumn tc = tcm.getColumn(TableShowValues.ETAT);
+      tc.setCellRenderer(new CheckboxCellRenderer());
+      tc.setCellEditor(new CheckboxCellEditor());
+      tc.setMinWidth(25);
+      tc.setMaxWidth(25);
 
-    if (!editable) {
-      return;
-    }
+      if (!editable) {
+        return;
+      }
 
-    List<ShowFileColumn<?>> cols = filterColumns(worksheet);
-    int i = 0;
-    final int columnCount = tcm.getColumnCount();
-    for (ShowFileColumn<?> column : cols) {
-      if (i >= columnCount) {
-        Debug("ERROR: i >= columnCount: Column: " + column.getField().name() + " " + i + " >= " + columnCount);
-        Debug("----");
+      List<ShowFileColumn<?>> cols = filterColumns(worksheet);
+      int i = 0;
+      final int columnCount = tcm.getColumnCount();
+      for (ShowFileColumn<?> column : cols) {
+        if (i >= columnCount) {
+          Debug("ERROR: i >= columnCount: Column: " + column.getField().name() + " " + i + " >= " + columnCount);
+          Debug("----");
+          i++;
+          continue;
+        }
+        tc = tcm.getColumn(i);
+        if (column.getField().equals(PLACE)) {
+          tc.setCellEditor(new DefaultCellEditor(placeCbx));
+        } else if (column.getField().equals(TYPE)) {
+          tc.setCellEditor(new DefaultCellEditor(typeCbx));
+        } else if (column.getField().equals(COLOR)) {
+          tc.setCellEditor(new DefaultCellEditor(colorCbx));
+        } else if (column.getField().equals(STATUS)) {
+          tc.setCellEditor(new DefaultCellEditor(statusCbx));
+        } else if (column.isButton()) {
+          tc.setCellRenderer(new ButtonCellRenderer(column.getButtonLabel()));
+          tc.setCellEditor(new ButtonCellEditor());
+          tc.setMinWidth(column.getWidth());
+          tc.setMaxWidth(column.getWidth());
+        } else if (column.isCheckBox()) {
+          tc.setCellRenderer(new CheckboxCellRenderer());
+          tc.setCellEditor(new CheckboxCellEditor());
+          tc.setMinWidth(column.getWidth());
+          tc.setMaxWidth(column.getWidth());
+        } else if (checkedButtonColumn.equals(column)) {
+          tc.setCellEditor(new DefaultCellEditor(verifyStatusCbx));
+          tc.setMinWidth(column.getWidth());
+          tc.setMaxWidth(column.getWidth());
+        }
         i++;
-        continue;
       }
-      tc = tcm.getColumn(i);
-      if (column.getField().equals(PLACE)) {
-        tc.setCellEditor(new DefaultCellEditor(placeCbx));
-      } else if (column.getField().equals(TYPE)) {
-        tc.setCellEditor(new DefaultCellEditor(typeCbx));
-      } else if (column.getField().equals(COLOR)) {
-        tc.setCellEditor(new DefaultCellEditor(colorCbx));
-      } else if (column.getField().equals(STATUS)) {
-        tc.setCellEditor(new DefaultCellEditor(statusCbx));
-      } else if (column.isButton()) {
-        tc.setCellRenderer(new ButtonCellRenderer(column.getButtonLabel()));
-        tc.setCellEditor(new ButtonCellEditor());
-        tc.setMinWidth(column.getWidth());
-        tc.setMaxWidth(column.getWidth());
-      } else if (column.isCheckBox()) {
-        tc.setCellRenderer(new CheckboxCellRenderer());
-        tc.setCellEditor(new CheckboxCellEditor());
-        tc.setMinWidth(column.getWidth());
-        tc.setMaxWidth(column.getWidth());
-      } else if (checkedButtonColumn.equals(column)) {
-        tc.setCellEditor(new DefaultCellEditor(verifyStatusCbx));
-        tc.setMinWidth(column.getWidth());
-        tc.setMaxWidth(column.getWidth());
-      }
-      i++;
-    }
+    });
   }
 
   List<ShowFileColumn<?>> filterColumns(boolean worksheet) {

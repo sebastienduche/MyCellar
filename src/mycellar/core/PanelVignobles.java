@@ -19,17 +19,17 @@ import net.miginfocom.swing.MigLayout;
 
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 import java.awt.event.ItemEvent;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
+import static javax.swing.SwingUtilities.invokeLater;
 import static mycellar.MyCellarUtils.toCleanString;
-import static mycellar.Program.NO_APPELLATION;
-import static mycellar.Program.NO_COUNTRY;
-import static mycellar.Program.NO_VIGNOBLE;
+import static mycellar.Program.getNoAppelation;
+import static mycellar.Program.getNoCountry;
+import static mycellar.Program.getNoVignoble;
 import static mycellar.ProgramConstants.FR;
 import static mycellar.ProgramConstants.FRA;
 import static mycellar.ProgramConstants.FRA_ID;
@@ -48,8 +48,8 @@ import static mycellar.general.ResourceKey.PANELVIGNOBLES_KEEPVALUES;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 2.3
- * @since 26/06/26
+ * @version 2.5
+ * @since 28/11/26
  */
 public final class PanelVignobles extends JPanel {
 
@@ -116,7 +116,7 @@ public final class PanelVignobles extends JPanel {
     comboVignoble.setEditable(editable);
     comboCountry.setEditable(editable);
     comboAppellationAOC.setEditable(editable);
-    comboCountry.addItem(NO_COUNTRY);
+    comboCountry.addItem(getNoCountry());
     Program.getCountries().forEach(comboCountry::addItem);
 
     comboCountry.addItemListener((e) -> {
@@ -126,18 +126,18 @@ public final class PanelVignobles extends JPanel {
           comboVignoble.removeAllItems();
           comboAppellationAOC.removeAllItems();
           comboAppellationIGP.removeAllItems();
-          comboVignoble.addItem(NO_VIGNOBLE);
-          comboAppellationAOC.addItem(NO_APPELLATION);
+          comboVignoble.addItem(getNoVignoble());
+          comboAppellationAOC.addItem(getNoAppelation());
           comboAppellationIGP.addItem("");
           comboVignoble.setSelectedItem("");
-          comboAppellationAOC.setSelectedItem(NO_APPELLATION);
+          comboAppellationAOC.setSelectedItem(getNoAppelation());
           comboAppellationIGP.setSelectedItem("");
         } else if (e.getItem() instanceof CountryJaxb countryJaxb) {
           comboVignoble.removeAllItems();
           comboAppellationAOC.removeAllItems();
           comboAppellationIGP.removeAllItems();
-          comboVignoble.addItem(NO_VIGNOBLE);
-          comboAppellationAOC.addItem(NO_APPELLATION);
+          comboVignoble.addItem(getNoVignoble());
+          comboAppellationAOC.addItem(getNoAppelation());
           comboAppellationIGP.addItem("");
           CountryVignobleController.getVignobles(countryJaxb)
               .ifPresent(vignobleListJaxb -> vignobleListJaxb.getCountryVignobleJaxbList()
@@ -150,12 +150,12 @@ public final class PanelVignobles extends JPanel {
 
       if (e.getStateChange() == ItemEvent.SELECTED) {
         if (e.getItem() instanceof String) {
-          comboAppellationAOC.setSelectedItem(NO_APPELLATION);
+          comboAppellationAOC.setSelectedItem(getNoAppelation());
           comboAppellationIGP.setSelectedItem("");
         } else if (e.getItem() instanceof CountryVignobleJaxb vignoble) {
           comboAppellationAOC.removeAllItems();
           comboAppellationIGP.removeAllItems();
-          comboAppellationAOC.addItem(NO_APPELLATION);
+          comboAppellationAOC.addItem(getNoAppelation());
           comboAppellationIGP.addItem("");
           List<String> itemsIGP = new ArrayList<>();
           for (AppelationJaxb appelationJaxb : vignoble.getSortedUnmodifiableAppelation()) {
@@ -191,10 +191,10 @@ public final class PanelVignobles extends JPanel {
   }
 
   public void updateList() {
-    SwingUtilities.invokeLater(() -> {
+    invokeLater(() -> {
       Debug("Updating List...");
       if (comboCountry.getItemCount() == 0) {
-        comboCountry.addItem(NO_COUNTRY);
+        comboCountry.addItem(getNoCountry());
       }
       for (CountryJaxb c : Program.getCountries()) {
         if (!comboCountry.hasItem(c)) {
@@ -209,10 +209,12 @@ public final class PanelVignobles extends JPanel {
     if (keepPreviousVignoble.isVisible() && keepPreviousVignoble.isSelected()) {
       return;
     }
-    comboCountry.setSelectedIndex(0);
-    if (comboVignoble.getItemCount() > 0) {
-      comboVignoble.setSelectedIndex(0);
-    }
+    invokeLater(() -> {
+      comboCountry.setSelectedIndex(0);
+      if (comboVignoble.getItemCount() > 0) {
+        comboVignoble.setSelectedIndex(0);
+      }
+    });
   }
 
   public boolean isKeepPreviousVineyardSelected() {
@@ -221,6 +223,10 @@ public final class PanelVignobles extends JPanel {
 
   public void setKeepPreviousVineyardSelected(boolean selected) {
     keepPreviousVignoble.setSelected(selected);
+  }
+
+  public void setKeepPreviousVignobleVisible(boolean visible) {
+    keepPreviousVignoble.setVisible(visible);
   }
 
   private void Debug(String text) {
@@ -257,7 +263,7 @@ public final class PanelVignobles extends JPanel {
   }
 
   void resetCountrySelected() {
-    comboCountry.setSelectedIndex(0);
+    invokeLater(() -> comboCountry.setSelectedIndex(0));
   }
 
   public String getVignoble() {

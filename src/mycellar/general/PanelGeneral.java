@@ -25,6 +25,7 @@ import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.util.LinkedList;
 
+import static mycellar.Program.getClipboard;
 import static mycellar.core.text.MyCellarLabelManagement.getError;
 import static mycellar.core.text.MyCellarLabelManagement.getLabel;
 import static mycellar.general.ResourceErrorKey.ERROR_CHECKTRANSFORMTO4DIGITSYEAR;
@@ -49,8 +50,8 @@ import static mycellar.general.ResourceKey.PARAMETER_CAPACITIESMANAGEMENT;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 2.6
- * @since 15/11/26
+ * @version 2.7
+ * @since 28/11/26
  */
 public final class PanelGeneral extends JPanel implements ICutCopyPastable, IPanelModifyable {
 
@@ -375,19 +376,19 @@ public final class PanelGeneral extends JPanel implements ICutCopyPastable, IPan
   public void cut() {
     String text = name.getEditor().getItem().toString();
     if (text != null) {
-      Program.CLIPBOARD.copy(text);
+      getClipboard().copy(text);
       name.getEditor().setItem("");
     }
   }
 
   @Override
   public void copy() {
-    Program.CLIPBOARD.copy(name.getEditor().getItem().toString());
+    getClipboard().copy(name.getEditor().getItem().toString());
   }
 
   @Override
   public void paste() {
-    String text = Program.CLIPBOARD.paste();
+    String text = getClipboard().paste();
     if (text != null && !text.isEmpty()) {
       name.getEditor().setItem(text);
     }

@@ -69,6 +69,7 @@ import static mycellar.MyCellarImage.OPEN;
 import static mycellar.MyCellarUtils.isNullOrEmpty;
 import static mycellar.MyCellarUtils.removeQuotes;
 import static mycellar.MyCellarUtils.toCleanString;
+import static mycellar.Program.getClipboard;
 import static mycellar.ProgramConstants.COLUMNS_SEPARATOR;
 import static mycellar.ProgramConstants.COMMA;
 import static mycellar.ProgramConstants.DOUBLE_DOT;
@@ -135,8 +136,8 @@ import static mycellar.general.ResourceKey.OUVRIR;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 17.2
- * @since 26/06/26
+ * @version 17.3
+ * @since 28/11/26
  */
 public final class Importer extends JPanel implements ITabListener, Runnable, ICutCopyPastable, IMyCellar {
 
@@ -715,19 +716,19 @@ public final class Importer extends JPanel implements ITabListener, Runnable, IC
     String fullText = file.getText();
     if (text != null) {
       file.setText(fullText.substring(0, file.getSelectionStart()) + fullText.substring(file.getSelectionEnd()));
-      Program.CLIPBOARD.copy(text);
+      getClipboard().copy(text);
     }
   }
 
   @Override
   public void copy() {
-    Program.CLIPBOARD.copy(file.getSelectedText());
+    getClipboard().copy(file.getSelectedText());
   }
 
   @Override
   public void paste() {
     String fullText = file.getText();
-    file.setText(fullText.substring(0, file.getSelectionStart()) + Program.CLIPBOARD.paste() + fullText.substring(file.getSelectionEnd()));
+    file.setText(fullText.substring(0, file.getSelectionStart()) + getClipboard().paste() + fullText.substring(file.getSelectionEnd()));
   }
 
 }

@@ -24,8 +24,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-import static mycellar.Program.COUNTRY_LIST;
-import static mycellar.Program.NO_COUNTRY;
+import static mycellar.Program.getCountryList;
+import static mycellar.Program.getNoCountry;
+import static mycellar.Program.getNoCountryId;
 import static mycellar.ProgramConstants.COUNTRIES_XML;
 import static mycellar.ProgramConstants.FR;
 
@@ -36,8 +37,8 @@ import static mycellar.ProgramConstants.FR;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 1.8
- * @since 21/07/26
+ * @version 1.9
+ * @since 28/11/26
  */
 
 @XmlRootElement(name = "countries")
@@ -83,7 +84,7 @@ public class CountryListJaxb {
         populateUUID(countryListJaxb);
         populateFilename(countryListJaxb);
       } else {
-        return COUNTRY_LIST;
+        return getCountryList();
       }
     } catch (JAXBException | RuntimeException e) {
       Program.showException(e);
@@ -122,7 +123,7 @@ public class CountryListJaxb {
     Debug("Populating UUID for CountryListJaxb");
     for (CountryJaxb country : countryListJaxb.getCountries()) {
       if (country.getUuid() == null) {
-        Program.COUNTRY_LIST.getCountries()
+        getCountryList().getCountries()
             .stream()
             .filter(countryJaxb -> countryJaxb.getId().equalsIgnoreCase(country.getId())).findFirst()
             .ifPresent(countryJaxb -> country.setUuid(countryJaxb.getUuid()));
@@ -202,7 +203,7 @@ public class CountryListJaxb {
       id = ProgramConstants.FRA;
     }
     if (MyCellarUtils.isNullOrEmpty(id)) {
-      return Optional.of(NO_COUNTRY);
+      return Optional.of(getNoCountry());
     }
     String finalId = id;
     return getInstance().getCountries()
@@ -212,8 +213,8 @@ public class CountryListJaxb {
   }
 
   public static Optional<CountryJaxb> findByUUID(UUID uuid) {
-    if (Objects.equals(uuid, NO_COUNTRY.getUuid())) {
-      return Optional.of(NO_COUNTRY);
+    if (Objects.equals(uuid, getNoCountryId())) {
+      return Optional.of(getNoCountry());
     }
     return getInstance().getCountries()
         .stream()

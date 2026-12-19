@@ -1,7 +1,6 @@
 package mycellar.core.uicomponents;
 
 import mycellar.MyCellarImage;
-import mycellar.Program;
 
 import javax.swing.JComponent;
 import javax.swing.JMenuItem;
@@ -12,6 +11,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+import static mycellar.Program.getClipboard;
 import static mycellar.core.text.MyCellarLabelManagement.getLabel;
 import static mycellar.general.ResourceKey.MAIN_COPY;
 import static mycellar.general.ResourceKey.MAIN_CUT;
@@ -24,8 +24,8 @@ import static mycellar.general.ResourceKey.MAIN_PASTE;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 0.8
- * @since 14/03/25
+ * @version 0.9
+ * @since 28/11/26
  */
 public class PopupListener extends MouseAdapter {
 
@@ -83,9 +83,9 @@ public class PopupListener extends MouseAdapter {
 
   private void paste_actionPerformed(ActionEvent e) {
     if (textField instanceof JTextField jtf) {
-      jtf.setText(jtf.getText().substring(0, jtf.getSelectionStart()) + Program.CLIPBOARD.paste() + jtf.getText().substring(jtf.getSelectionEnd()));
+      jtf.setText(jtf.getText().substring(0, jtf.getSelectionStart()) + getClipboard().paste() + jtf.getText().substring(jtf.getSelectionEnd()));
     } else if (textField instanceof JTextArea jtf) {
-      jtf.setText(jtf.getText().substring(0, jtf.getSelectionStart()) + Program.CLIPBOARD.paste() + jtf.getText().substring(jtf.getSelectionEnd()));
+      jtf.setText(jtf.getText().substring(0, jtf.getSelectionStart()) + getClipboard().paste() + jtf.getText().substring(jtf.getSelectionEnd()));
     }
   }
 
@@ -99,7 +99,7 @@ public class PopupListener extends MouseAdapter {
       jtf.setText(jtf.getText().substring(0, jtf.getSelectionStart()) + jtf.getText().substring(jtf.getSelectionEnd()));
     }
 
-    Program.CLIPBOARD.copy(txt);
+    getClipboard().copy(txt);
   }
 
   private void copy_actionPerformed(ActionEvent e) {
@@ -110,6 +110,6 @@ public class PopupListener extends MouseAdapter {
       txt = jtf.getSelectedText();
     }
 
-    Program.CLIPBOARD.copy(txt);
+    getClipboard().copy(txt);
   }
 }

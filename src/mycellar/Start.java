@@ -28,13 +28,12 @@ import static mycellar.ProgramConstants.SPACE;
  */
 public final class Start {
 
-  private Start() {
-  }
+  private Start() {}
 
-  public static void main(String[] args) {
+  private static void startUp(String[] args) {
     try {
-      final SplashScreen splashscreen = new SplashScreen();
-      Program.start();
+      var splashscreen = new SplashScreen();
+      Program.startUp();
       checkProgramParameters(args);
 
       Thread.setDefaultUncaughtExceptionHandler((t, e) -> Program.showException(e, true));
@@ -51,6 +50,10 @@ public final class Start {
           "Error", JOptionPane.ERROR_MESSAGE);
       System.exit(999);
     }
+  }
+
+  public static void main(String[] args) {
+    Start.startUp(args);
   }
 
   private static void checkProgramParameters(String[] args) {

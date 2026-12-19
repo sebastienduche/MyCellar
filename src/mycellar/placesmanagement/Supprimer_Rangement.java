@@ -23,9 +23,13 @@ import mycellar.placesmanagement.places.ComplexPlace;
 import mycellar.placesmanagement.places.SimplePlace;
 import net.miginfocom.swing.MigLayout;
 
-import javax.swing.*;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
+import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
 import java.awt.event.KeyAdapter;
@@ -35,9 +39,9 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
 
-import static mycellar.Program.EMPTY_PLACE;
 import static mycellar.Program.getAbstractPlaces;
 import static mycellar.Program.getAide;
+import static mycellar.Program.getEmptyPlace;
 import static mycellar.Program.getPreviewXMLFileName;
 import static mycellar.Program.getStorage;
 import static mycellar.Program.open;
@@ -77,8 +81,8 @@ import static mycellar.general.ResourceKey.VISUAL;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 11.5
- * @since 03/10/25
+ * @version 11.6
+ * @since 28/11/26
  */
 
 public final class Supprimer_Rangement extends JPanel implements ITabListener, IMyCellar, IUpdatable {
@@ -125,7 +129,7 @@ public final class Supprimer_Rangement extends JPanel implements ITabListener, I
     preview.addActionListener(this::preview_actionPerformed);
     choix.addItemListener(this::choix_itemStateChanged);
 
-    choix.addItem(EMPTY_PLACE);
+    choix.addItem(getEmptyPlace());
     getAbstractPlaces().forEach(choix::addItem);
     setVisible(true);
   }
@@ -297,7 +301,7 @@ public final class Supprimer_Rangement extends JPanel implements ITabListener, I
         @Override
         protected void done() {
           choix.removeAllItems();
-          choix.addItem(EMPTY_PLACE);
+          choix.addItem(getEmptyPlace());
           getAbstractPlaces().forEach(choix::addItem);
         }
       }.execute();

@@ -57,6 +57,8 @@ import java.util.Map;
 
 import static javax.swing.border.EtchedBorder.RAISED;
 import static mycellar.MyCellarUtils.toCleanString;
+import static mycellar.Program.getClipboard;
+import static mycellar.Program.isEmptyPlace;
 import static mycellar.ProgramConstants.FONT_DIALOG_BOLD;
 import static mycellar.ProgramConstants.FONT_PANEL;
 import static mycellar.core.text.MyCellarLabelManagement.getError;
@@ -106,8 +108,8 @@ import static mycellar.placesmanagement.places.ComplexPlace.copyParts;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 18.7
- * @since 03/04/25
+ * @version 18.8
+ * @since 28/11/26
  */
 public final class Creer_Rangement extends JPanel implements ITabListener, ICutCopyPastable, IMyCellar, IUpdatable {
   // TODO Can we manage the modified status correctly?
@@ -269,7 +271,7 @@ public final class Creer_Rangement extends JPanel implements ITabListener, ICutC
 
   private void initComboPlaces() {
     comboPlace.removeAllItems();
-    comboPlace.addItem(Program.EMPTY_PLACE);
+    comboPlace.addItem(Program.getEmptyPlace());
     Program.getAbstractPlaces().forEach(comboPlace::addItem);
   }
 
@@ -296,7 +298,7 @@ public final class Creer_Rangement extends JPanel implements ITabListener, ICutC
     }
     final AbstractPlace abstractPlace = (AbstractPlace) e.getItem();
     labelCreated.setText("");
-    if (Program.EMPTY_PLACE.equals(abstractPlace)) {
+    if (isEmptyPlace(abstractPlace)) {
       nom_obj.setText("");
       model.setValues(new LinkedList<>());
       enableAll(false);
@@ -755,19 +757,19 @@ public final class Creer_Rangement extends JPanel implements ITabListener, ICutC
     if (text != null) {
       String fullText = nom_obj.getText();
       nom_obj.setText(fullText.substring(0, nom_obj.getSelectionStart()) + fullText.substring(nom_obj.getSelectionEnd()));
-      Program.CLIPBOARD.copy(text);
+      getClipboard().copy(text);
     }
   }
 
   @Override
   public void copy() {
-    Program.CLIPBOARD.copy(nom_obj.getSelectedText());
+    getClipboard().copy(nom_obj.getSelectedText());
   }
 
   @Override
   public void paste() {
     String fullText = nom_obj.getText();
-    nom_obj.setText(fullText.substring(0, nom_obj.getSelectionStart()) + Program.CLIPBOARD.paste() + fullText.substring(nom_obj.getSelectionEnd()));
+    nom_obj.setText(fullText.substring(0, nom_obj.getSelectionStart()) + getClipboard().paste() + fullText.substring(nom_obj.getSelectionEnd()));
   }
 
   class CreateAction extends AbstractAction {

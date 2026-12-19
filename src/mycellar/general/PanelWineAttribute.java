@@ -44,8 +44,8 @@ import static mycellar.general.ResourceKey.MYCELLARMANAGEBOTTLES_STATUS;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 1.9
- * @since 03/10/25
+ * @version 2.0
+ * @since 19/12/26
  */
 public final class PanelWineAttribute extends JPanel {
   @Serial
@@ -109,6 +109,9 @@ public final class PanelWineAttribute extends JPanel {
     nbItems.setEnabled(false);
 
     price.setText(convertStringFromHTMLString(bouteille.getPrix()));
+    maturity.setText(bouteille.getMaturity());
+    parker.setText(bouteille.getParker());
+    colorList.setSelectedItem(BottleColor.valueOf(bouteille.getColor()));
     setModificationDetectionActive(true);
   }
 

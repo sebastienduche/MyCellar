@@ -174,8 +174,8 @@ import static mycellar.general.ResourceKey.VISUAL;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 0.9
- * @since 14/11/26
+ * @version 1.0
+ * @since 28/11/26
  */
 public final class MainFrame extends JFrame implements Thread.UncaughtExceptionHandler {
 
@@ -262,13 +262,15 @@ public final class MainFrame extends JFrame implements Thread.UncaughtExceptionH
   private char newChar;
   private Preferences prefs;
 
-  private static final MainFrame INSTANCE = new MainFrame();
-
+  private static MainFrame INSTANCE;
 
   private MainFrame() {
   }
 
   public static MainFrame getInstance() {
+    if (INSTANCE == null) {
+      INSTANCE = new MainFrame();
+    }
     return INSTANCE;
   }
 
@@ -620,7 +622,7 @@ public final class MainFrame extends JFrame implements Thread.UncaughtExceptionH
     menuModifPlace.setAccelerator(KeyStroke.getKeyStroke(modifyChar, InputEvent.CTRL_DOWN_MASK));
     menuQuit.setAccelerator(KeyStroke.getKeyStroke(quitChar, InputEvent.CTRL_DOWN_MASK));
     SwingUtilities.updateComponentTreeUI(this);
-    Program.DEFAULT_PLACE.setName(getLabel(PROGRAM_DEFAULTPLACE));
+    Program.getDefaultPlace().setName(getLabel(PROGRAM_DEFAULTPLACE));
     setApplicationTitle(Program.getShortFilename(), false);
   }
 

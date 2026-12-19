@@ -28,8 +28,22 @@ import net.miginfocom.swing.MigLayout;
 
 import javax.activation.ActivationDataFlavor;
 import javax.activation.DataHandler;
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.AbstractAction;
+import javax.swing.BorderFactory;
+import javax.swing.Icon;
+import javax.swing.JComponent;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JToggleButton;
+import javax.swing.JWindow;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.TransferHandler;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.GridLayout;
+import java.awt.Point;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
@@ -47,6 +61,8 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 
+import static mycellar.Program.getEmptyPlace;
+import static mycellar.Program.isEmptyPlace;
 import static mycellar.ProgramConstants.TEMP_PLACE;
 import static mycellar.core.text.MyCellarLabelManagement.getError;
 import static mycellar.core.text.MyCellarLabelManagement.getLabel;
@@ -68,8 +84,8 @@ import static mycellar.general.ResourceKey.STORAGE_SHELVENUMBER;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 7.0
- * @since 03/10/25
+ * @version 7.1
+ * @since 28/11/26
  */
 
 public class CellarOrganizerPanel extends JPanel implements ITabListener, IMyCellar, IUpdatable {
@@ -116,7 +132,7 @@ public class CellarOrganizerPanel extends JPanel implements ITabListener, IMyCel
       rangementCells.clear();
       placePanel.removeAll();
       places.clear();
-      if (Program.EMPTY_PLACE.equals(abstractPlace)) {
+      if (isEmptyPlace(abstractPlace)) {
         placePanel.updateUI();
         return;
       }
@@ -214,9 +230,9 @@ public class CellarOrganizerPanel extends JPanel implements ITabListener, IMyCel
 
     placePanel.setLayout(new MigLayout("", "grow", ""));
     abstractPlaceCombo = new MyCellarComboBox<>();
-    abstractPlaceCombo.addItem(Program.EMPTY_PLACE);
+    abstractPlaceCombo.addItem(getEmptyPlace());
     if (iPlace == null) {
-      complexPlaces.add(Program.EMPTY_PLACE);
+      complexPlaces.add(getEmptyPlace());
     }
     initPlacesCombo();
 
@@ -335,7 +351,7 @@ public class CellarOrganizerPanel extends JPanel implements ITabListener, IMyCel
     SwingUtilities.invokeLater(() -> {
       complexPlaces.clear();
       abstractPlaceCombo.removeAllItems();
-      abstractPlaceCombo.addItem(Program.EMPTY_PLACE);
+      abstractPlaceCombo.addItem(Program.getEmptyPlace());
       initPlacesCombo();
     });
     setAbstractPlace(abstractPlace);

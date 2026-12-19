@@ -19,7 +19,7 @@ import java.util.Set;
 
 import static java.util.stream.Collectors.toList;
 import static mycellar.MyCellarUtils.isDefined;
-import static mycellar.Program.NO_COUNTRY;
+import static mycellar.Program.getNoCountryId;
 import static mycellar.Program.hasSameHistoryId;
 import static mycellar.Program.hasSameId;
 import static mycellar.ProgramConstants.HISTORY_XML;
@@ -43,8 +43,8 @@ import static mycellar.vignobles.CountryVignobleController.getUUIDFromCountry;
  * Soci&eacute;t&eacute; : Seb Informatique
  *
  * @author S&eacute;bastien Duch&eacute;
- * @version 9.0
- * @since 21/07/26
+ * @version 9.1
+ * @since 28/11/26
  */
 
 public class SerializedStorage implements Storage {
@@ -99,7 +99,7 @@ public class SerializedStorage implements Storage {
           bottle.getVignoble().setCountry(tempCountry.countryId());
         }
       } else {
-        bottle.getVignoble().setCountryUuid(NO_COUNTRY.getUuid());
+        bottle.getVignoble().setCountryUuid(getNoCountryId());
       }
     }
   }
